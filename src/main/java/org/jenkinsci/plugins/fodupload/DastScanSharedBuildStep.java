@@ -8,9 +8,9 @@ import hudson.model.*;
 import hudson.security.ACL;
 import hudson.util.FormValidation;
 import hudson.util.ListBoxModel;
+import java.nio.charset.StandardCharsets;
 import jenkins.model.GlobalConfiguration;
 import jenkins.model.Jenkins;
-import org.apache.commons.lang.CharEncoding;
 import org.jenkinsci.plugins.fodupload.Config.FodGlobalConstants;
 import org.jenkinsci.plugins.fodupload.FodApi.FodApiConnection;
 import org.jenkinsci.plugins.fodupload.controllers.ApplicationsController;
@@ -593,7 +593,7 @@ public class DastScanSharedBuildStep  {
             default:
                 throw new IllegalArgumentException("Manifest upload file type is not set for the release: " + getModel().get_releaseId());
         }
-        patchDastScanFileUploadReq.content = fileContent.getBytes(CharEncoding.UTF_8);
+        patchDastScanFileUploadReq.content = fileContent.getBytes(StandardCharsets.UTF_8);
         return dastScanController.dastFileUpload(patchDastScanFileUploadReq);
     }
 
