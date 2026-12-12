@@ -99,9 +99,12 @@ final class ScanPayloadUploadImpl {
                 Response response = client.newCall(request).execute();
 
                 if (response.code() == 403 || response.code() == 401) {  // got logged out during polling so log back in
-                    String raw = Utils.getRawBody(response.body().byteStream());
+                    ResponseBody responseBody = response.body();
+                    String raw = responseBody == null ? null : Utils.getRawBody(responseBody.byteStream());
 
-                    response.body().close();
+                    if (responseBody != null) {
+                        responseBody.close();
+                    }
 
                     if (org.jenkinsci.plugins.fodupload.Utils.isNullOrEmpty(raw))
                         log.println(getLogTimestamp(dateFormat) + " Uploading fragment failed, reauthenticating");
@@ -117,9 +120,12 @@ final class ScanPayloadUploadImpl {
                 }
 
                 if (response.code() != 202) {
-                    String raw = Utils.getRawBody(response.body().byteStream());
+                    ResponseBody responseBody = response.body();
+                    String raw = responseBody == null ? null : Utils.getRawBody(responseBody.byteStream());
 
-                    response.body().close();
+                    if (responseBody != null) {
+                        responseBody.close();
+                    }
 
                     Gson gson = new Gson();
                     // final response has 200, try to deserialize it

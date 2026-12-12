@@ -29,7 +29,7 @@ public class StaticScanSummaryController extends ControllerBase {
      * @throws java.io.IOException in some circumstances
      */
     public ScanSummaryDTO getReleaseScanSummary(final int releaseId, final int scanId) throws IOException {
-        HttpUrl.Builder builder = HttpUrl.parse(apiConnection.getApiUrl()).newBuilder()
+        HttpUrl.Builder builder = apiConnection.urlBuilder()
                 .addPathSegments(String.format("/api/v3/releases/%d/scans/%d", releaseId, scanId));
         println("--------------------------");
         println("Retrieving scan summary data");

@@ -148,7 +148,11 @@ public class FodApiConnection {
     }
 
     public HttpUrl.Builder urlBuilder() {
-        return HttpUrl.parse(getApiUrl()).newBuilder();
+        HttpUrl url = HttpUrl.parse(getApiUrl());
+        if (url == null) {
+            throw new IllegalStateException("Invalid API URL: " + getApiUrl());
+        }
+        return url.newBuilder();
     }
 
     public ResponseContent request(Request request) throws IOException {

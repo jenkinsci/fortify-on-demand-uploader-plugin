@@ -62,7 +62,9 @@ public class Utils {
 
     @SuppressFBWarnings("Nm - NM_METHOD_NAMING_CONVENTION")
     static ResponseContent ResponseContentFromOkHttp3(Response response) throws IOException {
-        ResponseContent resp = new ResponseContent(response.body().byteStream(), response.isSuccessful(), response.code(), response.message());
+        ResponseBody body = response.body();
+        InputStream stream = body == null ? null : body.byteStream();
+        ResponseContent resp = new ResponseContent(stream, response.isSuccessful(), response.code(), response.message());
 
         resp.parseBody();
         return resp;
@@ -78,28 +80,30 @@ public class Utils {
             throw new IOException("Unsupported http verb");
         }
 
-        if (request.body() == null) {
+        RequestBody requestBody = request.body();
+        if (requestBody == null) {
             return new StringBodyRequest(request.url().toString(), verb, null, null);
         }
 
-        if (request.body().contentType() == null) throw new IOException("Content-Type not provided");
+        MediaType mediaType = requestBody.contentType();
+        if (mediaType == null) throw new IOException("Content-Type not provided");
 
-        String contentType = request.body().contentType().type();
-        String subType = request.body().contentType().subtype();
-        Charset charset = request.body().contentType().charset(StandardCharsets.UTF_8);
+        String contentType = mediaType.type();
+        String subType = mediaType.subtype();
+        Charset charset = mediaType.charset(StandardCharsets.UTF_8);
 
         if (charset != StandardCharsets.UTF_8) throw new IOException("Unsupported charset: " + charset.name());
 
         if ((contentType != null && contentType.equals("text")) || (subType != null && subType.equals("json"))) {
             Buffer buffer = new Buffer();
 
-            request.body().writeTo(buffer);
+            requestBody.writeTo(buffer);
             String body = buffer.readUtf8();
 
-            return new StringBodyRequest(request.url().toString(), verb, request.body().contentType().toString(), body);
+            return new StringBodyRequest(request.url().toString(), verb, mediaType.toString(), body);
         }
 
-        throw new IOException("Unsupported Content-Type: " + request.body().contentType().toString());
+        throw new IOException("Unsupported Content-Type: " + mediaType.toString());
     }
 
     @SuppressFBWarnings("Nm - NM_METHOD_NAMING_CONVENTION")

@@ -45,7 +45,7 @@ public class ReleaseController extends ControllerBase {
         FodApiFilterList filters = new FodApiFilterList().addFilter("releaseId", releaseId);
 
         // TODO: Investigate why the endpoint for a release wasn't used
-        HttpUrl.Builder builder = HttpUrl.parse(apiConnection.getApiUrl()).newBuilder()
+        HttpUrl.Builder builder = apiConnection.urlBuilder()
                 .addPathSegments("/api/v3/releases")
                 .addQueryParameter("limit", "1")
                 .addQueryParameter("filters", filters.toString());
@@ -91,7 +91,7 @@ public class ReleaseController extends ControllerBase {
      */
     public ScanSummaryDTO getRelease(final int releaseId, final int scanId) throws IOException {
         // TODO: Investigate why the endpoint for a release wasn't used
-        HttpUrl.Builder builder = HttpUrl.parse(apiConnection.getApiUrl()).newBuilder()
+        HttpUrl.Builder builder = apiConnection.urlBuilder()
                 .addPathSegments(String.format("/api/v3/releases/%d/scans", releaseId))
                 .addQueryParameter("limit", "5")
                 .addQueryParameter("orderBy", "scanId")
@@ -138,7 +138,7 @@ public class ReleaseController extends ControllerBase {
      */
     public PollingSummaryDTO getReleaseByScanId(final int releaseId, final int scanId) throws IOException {
         // TODO: Investigate why the endpoint for a release wasn't used
-        HttpUrl.Builder builder = HttpUrl.parse(apiConnection.getApiUrl()).newBuilder()
+        HttpUrl.Builder builder = apiConnection.urlBuilder()
                 .addPathSegments(String.format("/api/v3/releases/%d/scans/%s/polling-summary", releaseId, scanId));
 
         String url = builder.build().toString();
@@ -183,7 +183,7 @@ public class ReleaseController extends ControllerBase {
                 .addFilter("assessmentTypeId", model.getBsiToken().getAssessmentTypeId());
 
         //TODO: "Project version ID"
-        String url = HttpUrl.parse(apiConnection.getApiUrl()).newBuilder()
+        String url = apiConnection.urlBuilder()
                 .addPathSegments(String.format("/api/v3/releases/%s/assessment-types", model.getBsiToken().getReleaseId()))
                 .addQueryParameter("scanType", "1")
                 .addQueryParameter("filters", filters.toString())

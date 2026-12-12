@@ -29,7 +29,9 @@ public class ResponseContent implements Serializable {
         if (!_bodyParsed) {
             _bodyParsed = true;
             _bodyContent = Utils.getRawBody(_body);
-            _body.close();
+            if (_body != null) {
+                _body.close();
+            }
         }
     }
 
