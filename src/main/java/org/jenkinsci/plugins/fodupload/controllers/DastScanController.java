@@ -319,7 +319,7 @@ public class DastScanController extends ControllerBase {
             model.setMicroservices(microserviceArray);
         }
             //add code to map attributes
-        HttpUrl.Builder builder = HttpUrl.parse(apiConnection.getApiUrl()).newBuilder()
+        HttpUrl.Builder builder = apiConnection.urlBuilder()
                 .addPathSegments("/api/v3/releases/releaseWithUpsertApplication");
 
         String requestContent = Json.getInstance().toJson(model);

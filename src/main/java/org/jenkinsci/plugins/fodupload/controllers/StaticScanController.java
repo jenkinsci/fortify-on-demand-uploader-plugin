@@ -59,7 +59,7 @@ public class StaticScanController extends ControllerBase {
                 projectVersion = props.getProperty("application.version", "Not Found");
             }
 
-            HttpUrl.Builder builder = HttpUrl.parse(apiConnection.getApiUrl()).newBuilder();
+            HttpUrl.Builder builder = apiConnection.urlBuilder();
 
             if (org.jenkinsci.plugins.fodupload.Utils.isNullOrEmpty(uploadRequest.getSelectedReleaseType())) {
                 if (uploadRequest.getIsPipeline()) {
@@ -117,7 +117,7 @@ public class StaticScanController extends ControllerBase {
     private void buildBsiRequest(final HttpUrl.Builder builder, final SastJobModel uploadRequest) {
         builder
                 .addPathSegments(String.format("/api/v3/releases/%d/static-scans/start-scan-advanced", uploadRequest.getBsiToken().getReleaseId()))
-                .addQueryParameter("entitlementPreferenceType", uploadRequest.getEntitlementPreference())
+                .addQueryParameter("entitlementPreferenceType", FodEnums.EntitlementPreferenceType.resolvePreference(uploadRequest.getEntitlementPreference()))
                 .addQueryParameter("remdiationScanPreferenceType", uploadRequest.getRemediationScanPreferenceType())
                 .addQueryParameter("bsiToken", uploadRequest.getBsiTokenOriginal());
     }
@@ -198,7 +198,7 @@ public class StaticScanController extends ControllerBase {
             }
         }
 
-        HttpUrl.Builder builder = HttpUrl.parse(apiConnection.getApiUrl()).newBuilder()
+        HttpUrl.Builder builder = apiConnection.urlBuilder()
                 .addPathSegments("/api/v3/releases/releaseWithUpsertApplication");
 
         String requestContent = Json.getInstance().toJson(model);
@@ -284,7 +284,7 @@ public class StaticScanController extends ControllerBase {
      */
     @Deprecated
     public GetStaticScanSetupResponse getStaticScanSettingsOld(final Integer releaseId) throws IOException {
-        HttpUrl.Builder builder = HttpUrl.parse(apiConnection.getApiUrl()).newBuilder()
+        HttpUrl.Builder builder = apiConnection.urlBuilder()
                 .addPathSegments(String.format("/api/v3/releases/%d/static-scans/scan-setup", releaseId));
 
         String url = builder.build().toString();

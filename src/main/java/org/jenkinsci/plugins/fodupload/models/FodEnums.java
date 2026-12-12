@@ -75,6 +75,29 @@ public class FodEnums {
             return this._val;
         }
 
+        public static String resolvePreference(String preference) {
+            if (preference == null || preference.trim().isEmpty()) {
+                return SubscriptionFirstThenSingleScan.getValue();
+            }
+
+            String normalized = preference.trim();
+
+            if (SubscriptionOnly.getValue().equalsIgnoreCase(normalized)) {
+                return SubscriptionFirstThenSingleScan.getValue();
+            }
+            if (SingleScanOnly.getValue().equalsIgnoreCase(normalized)) {
+                return SingleScanFirstThenSubscription.getValue();
+            }
+
+            for (EntitlementPreferenceType preferenceType : values()) {
+                if (preferenceType.getValue().equalsIgnoreCase(normalized)) {
+                    return preferenceType.getValue();
+                }
+            }
+
+            return preference;
+        }
+
         public String toString() {
             switch (this._val) {
                 case "SubscriptionFirstThenSingleScan":
