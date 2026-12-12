@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.Locale;
 
 public interface ScanPayloadUpload {
     StartScanResponse performUpload() throws IOException;
@@ -28,6 +29,32 @@ public interface ScanPayloadUpload {
 
 final class ScanPayloadUploadImpl {
     private final static int CHUNK_SIZE = 1024 * 1024; //1MB
+
+    private final static String ASSESSMENT_TYPE_AND_ENTITLEMENT_NOT_FOUND_HELP =
+            "Check the following for \"Assessment Type and Entitlement was not found\":\n" +
+            "  - In Fortify on Demand, open the release's Scan Setup and verify an Assessment Type and Entitlement are selected and saved.\n" +
+            "  - Verify an available entitlement for that assessment type exists (Single Scan or Subscription), is unexpired, and has capacity.\n" +
+            "  - Verify the entitlement preference allows fall back to the available type; SingleScanFirstThenSubscription or SubscriptionFirstThenSingleScan let Fortify on Demand choose whichever entitlement is valid.\n" +
+            "  - Verify the technology stack and language level are compatible with the assessment type.\n" +
+            "  - If the scan was just configured, refresh the BSI token or release scan settings from Fortify on Demand and retry.";
+
+    static boolean isAssessmentTypeAndEntitlementNotFound(String message) {
+        if (message == null) return false;
+
+        String normalized = message.toLowerCase(Locale.ROOT);
+
+        return normalized.contains("assessment type")
+                && normalized.contains("entitlement")
+                && (normalized.contains("not found")
+                || normalized.contains("could not find")
+                || normalized.contains("could not be found")
+                || normalized.contains("couldn't find")
+                || normalized.contains("wasn't found"));
+    }
+
+    static String getAssessmentTypeAndEntitlementNotFoundHelp() {
+        return ASSESSMENT_TYPE_AND_ENTITLEMENT_NOT_FOUND_HELP;
+    }
 
     static StartScanResponse performUpload(SastJobModel uploadRequest, String correlationId, String fragUrl, String bearerToken, OkHttpClient client, PrintStream log) {
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern(org.jenkinsci.plugins.fodupload.Utils.getLogTimestampFormat());
@@ -105,7 +132,11 @@ final class ScanPayloadUploadImpl {
 
                     } else if (!response.isSuccessful()) { // There was an error along the lines of 'another scan in progress' or something
                         log.println(getLogTimestamp(dateFormat) + " An error occurred during the upload.");
-                        GenericErrorResponse errors = gson.fromJson(raw, GenericErrorResponse.class);
+                        GenericErrorResponse errors = null;
+                        try {
+                            errors = gson.fromJson(raw, GenericErrorResponse.class);
+                        } catch (RuntimeException ignored) {
+                        }
 
                         if (errors != null) {
                             if (errors.toString().contains("Can not start scan another scan is in progress")) {
@@ -113,12 +144,16 @@ final class ScanPayloadUploadImpl {
                             } else {
                                 log.println(getLogTimestamp(dateFormat) + " Package upload failed for the following reasons: ");
                                 log.println(errors);
+                                if (isAssessmentTypeAndEntitlementNotFound(raw) || isAssessmentTypeAndEntitlementNotFound(errors.toString()))
+                                    log.println(getAssessmentTypeAndEntitlementNotFoundHelp());
                                 scanResults.uploadNotSuccessful();
                             }
                         } else {
-                            if (!org.jenkinsci.plugins.fodupload.Utils.isNullOrEmpty(raw))
+                            if (!org.jenkinsci.plugins.fodupload.Utils.isNullOrEmpty(raw)) {
                                 log.println(getLogTimestamp(dateFormat) + " Raw response\n" + raw);
-                            else log.println(getLogTimestamp(dateFormat) + " No response body from api");
+                                if (isAssessmentTypeAndEntitlementNotFound(raw))
+                                    log.println(getAssessmentTypeAndEntitlementNotFoundHelp());
+                            } else log.println(getLogTimestamp(dateFormat) + " No response body from api");
                             scanResults.uploadNotSuccessful();
                         }
 

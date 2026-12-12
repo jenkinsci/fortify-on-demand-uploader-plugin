@@ -117,7 +117,7 @@ public class StaticScanController extends ControllerBase {
     private void buildBsiRequest(final HttpUrl.Builder builder, final SastJobModel uploadRequest) {
         builder
                 .addPathSegments(String.format("/api/v3/releases/%d/static-scans/start-scan-advanced", uploadRequest.getBsiToken().getReleaseId()))
-                .addQueryParameter("entitlementPreferenceType", uploadRequest.getEntitlementPreference())
+                .addQueryParameter("entitlementPreferenceType", FodEnums.EntitlementPreferenceType.resolvePreference(uploadRequest.getEntitlementPreference()))
                 .addQueryParameter("remdiationScanPreferenceType", uploadRequest.getRemediationScanPreferenceType())
                 .addQueryParameter("bsiToken", uploadRequest.getBsiTokenOriginal());
     }
